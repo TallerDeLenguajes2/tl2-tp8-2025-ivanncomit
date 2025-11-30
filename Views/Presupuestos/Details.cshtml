@@ -13,7 +13,28 @@
         <p class="card-text">Fecha: @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</p>
         
         <hr />
-        
+            <div class="card mb-3 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Agregar Producto</h5>
+                    <form asp-action="AgregarProductoDetalle" method="post" class="form-inline">
+                        <input type="hidden" name="idPresupuesto" value="@Model.IdPresupuesto" />
+                        
+                        <div class="row">
+                            <div class="col">
+                                <input type="number" name="idProducto" class="form-control" placeholder="ID Producto" required />
+                            </div>
+                            <div class="col">
+                                <input type="number" name="cantidad" class="form-control" placeholder="Cantidad" required />
+                            </div>
+                            <div class="col">
+                                <button type="submit" class="btn btn-success">Agregar</button>
+                            </div>
+                        </div>
+                        <small class="text-muted">Ingresa el ID de un producto existente.</small>
+                    </form>
+                </div>
+            </div>
+        <hr />
         <h5>Productos Incluidos:</h5>
         
         @if (Model.Detalle.Count > 0)

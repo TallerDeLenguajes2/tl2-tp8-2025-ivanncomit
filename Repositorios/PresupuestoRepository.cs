@@ -136,6 +136,20 @@ namespace TPTDL2.Repositorys
                 connection.Close();
                 return filas > 0;
             }
+        }
+        // Método nuevo para cumplir con el requisito de "Editar Presupuesto"
+        public void ModificarPresupuesto(int id, string nuevoDestinatario)
+        {
+            string query = "UPDATE Presupuestos SET NombreDestinatario = @nombre WHERE IdPresupuesto = @id";
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+                var command = new SqliteCommand(query, connection);
+                command.Parameters.AddWithValue("@nombre", nuevoDestinatario);
+                command.Parameters.AddWithValue("@id", id);
+                command.ExecuteNonQuery();
+                connection.Close();
+            }
         }       
     }
 }

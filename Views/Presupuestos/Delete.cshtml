@@ -1,0 +1,25 @@
+@model TPTDL2.Models.Presupuesto
+@{ ViewData["Title"] = "Eliminar Presupuesto"; }
+
+<h1>Eliminar Presupuesto</h1>
+<h3 class="text-danger">¿Está seguro que desea borrar este presupuesto?</h3>
+<div class="alert alert-warning">
+    Se eliminarán también todos los productos asociados.
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10">@Model.IdPresupuesto</dd>
+        <dt class="col-sm-2">Cliente</dt>
+        <dd class="col-sm-10">@Model.NombreDestinatario</dd>
+        <dt class="col-sm-2">Fecha</dt>
+        <dd class="col-sm-10">@Model.FechaCreacion.ToShortDateString()</dd>
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="hidden" name="id" value="@Model.IdPresupuesto" />
+        <button type="submit" class="btn btn-danger">Eliminar Definitivamente</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
