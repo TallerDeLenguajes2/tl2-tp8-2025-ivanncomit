@@ -1,0 +1,34 @@
+@model List<TPTDL2.Models.Producto> 
+@{
+    ViewData["Title"] = "Listado de Productos";
+}
+
+<h1>Mis Productos</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear Nuevo Producto</a>
+</p>
+
+<table class="table table-striped"> <thead>
+        <tr>
+            <th>ID</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model) // Por cada producto en la lista...
+        {
+            <tr>
+                <td>@item.IdProducto</td>
+                <td>@item.Descripcion</td>
+                <td>$ @item.Precio</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdProducto" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdProducto" class="btn btn-danger btn-sm">Borrar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
