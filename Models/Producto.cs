@@ -1,20 +1,19 @@
-namespace ProductoSpace
+namespace TPTDL2.Models
 {
-    class Producto
+    public class Producto
     {
-        private int idProducto;
-        private string descripcion;
-        private int precio;
+        public int IdProducto { get; set; }
+        public string Descripcion { get; set; }
+        public int Precio { get; set; }
 
+        public Producto() { }
+        
         public Producto(int id, string desc, int precio)
         {
-            this.idProducto = id;
-            this.descripcion = desc;
-            this.precio = precio;
+            IdProducto = id;
+            Descripcion = desc;
+            Precio = precio;
         }
 
-        public int IdProducto() => idProducto;
-        public string GetDescripcion() => descripcion;
-        public int Precio() => precio;
     }
 }
