@@ -1,0 +1,59 @@
+@model TPTDL2.Models.Presupuesto
+
+@{
+    ViewData["Title"] = "Detalle del Presupuesto";
+}
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h2>Presupuesto #@Model.IdPresupuesto</h2>
+    </div>
+    <div class="card-body">
+        <h4 class="card-title">Cliente: @Model.NombreDestinatario</h4>
+        <p class="card-text">Fecha: @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</p>
+        
+        <hr />
+        
+        <h5>Productos Incluidos:</h5>
+        
+        @if (Model.Detalle.Count > 0)
+        {
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio Unit.</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Detalle)
+                    {
+                        <tr>
+                            <td>@item.Producto.Descripcion</td>
+                            <td>$@item.Producto.Precio</td>
+                            <td>@item.Cantidad</td>
+                            <td>$@(item.Producto.Precio * item.Cantidad)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="font-weight-bold">
+                        <td colspan="3" class="text-right">Total Final:</td>
+                        <td>$@Model.MontoPresupuesto()</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                Este presupuesto no tiene productos asignados todavía.
+            </div>
+        }
+    </div>
+    <div class="card-footer">
+        <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+    </div>
+</div>

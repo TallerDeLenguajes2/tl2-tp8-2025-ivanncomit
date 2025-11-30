@@ -1,0 +1,36 @@
+@model List<TPTDL2.Models.Presupuesto>
+
+@{
+    ViewData["Title"] = "Listado de Presupuestos";
+}
+
+<h1>Presupuestos Registrados</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nuevo Presupuesto</a>
+</p>
+
+<table class="table table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Destinatario</th>
+            <th>Fecha de Creación</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.IdPresupuesto</td>
+                <td>@item.NombreDestinatario</td>
+                <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.IdPresupuesto" class="btn btn-info btn-sm">Ver Detalle</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdPresupuesto" class="btn btn-danger btn-sm">Borrar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

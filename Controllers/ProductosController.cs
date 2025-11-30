@@ -2,20 +2,24 @@ using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models; 
 using TPTDL2.Repositorys;
 
-public class ProductosController : Controller
+// Agregamos un namespace para organizar mejor el código (opcional pero recomendado)
+namespace TPTDL2.Controllers 
 {
-    private ProductoRepository productoRepository;
-
-    public ProductosController()
+    public class ProductosController : Controller
     {
-        productoRepository = new ProductoRepository();
-    }
+        private ProductoRepository productoRepository;
 
-    public IActionResult Index()
-    {
+        public ProductosController()
+        {
+            productoRepository = new ProductoRepository();
+        }
 
-        var productos = productoRepository.ListarProductos(); 
-        
-        return View(productos); 
+        public IActionResult Index()
+        {
+            // CORRECCIÓN: El método en tu repositorio se llama GetAllProductos
+            var productos = productoRepository.GetAllProductos(); 
+            
+            return View(productos); 
+        }
     }
 }
