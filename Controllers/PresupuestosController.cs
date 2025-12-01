@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models;
 using TPTDL2.Repositorys;
+using TPTDL2.ViewModels;
 
 namespace TPTDL2.Controllers
 {
@@ -40,14 +41,25 @@ namespace TPTDL2.Controllers
             return View();
         }
 
-        // POST: Guarda el presupuesto nuevo
+
         [HttpPost]
-        public IActionResult Create(Presupuesto presupuesto)
+        public IActionResult Create(PresupuestoViewModel presupuestoVM)
         {
-            // Forzamos la fecha actual al crear
-            presupuesto.FechaCreacion = DateTime.Now;
-            
-            presupuestoRepository.CrearPresupuesto(presupuesto);
+            // 1. Validación de seguridad
+            if (!ModelState.IsValid)
+            {
+                return View(presupuestoVM);
+            }
+
+            // 2. Mapeo (ViewModel -> Modelo Real)
+            var nuevoPresupuesto = new Presupuesto()
+            {
+                NombreDestinatario = presupuestoVM.NombreDestinatario,
+                FechaCreacion = presupuestoVM.FechaCreacion
+            };
+
+            // 3. Guardar
+            presupuestoRepository.CrearPresupuesto(nuevoPresupuesto);
             return RedirectToAction(nameof(Index));
         }
 
@@ -60,17 +72,33 @@ namespace TPTDL2.Controllers
         {
             var presupuesto = presupuestoRepository.ObtenerPresupuestoID(id);
             if (presupuesto == null) return NotFound();
-            return View(presupuesto);
+
+            // Mapeo inverso (Modelo Real -> ViewModel) para mostrar los datos en pantalla
+            var viewModel = new PresupuestoViewModel()
+            {
+                IdPresupuesto = presupuesto.IdPresupuesto,
+                NombreDestinatario = presupuesto.NombreDestinatario,
+                FechaCreacion = presupuesto.FechaCreacion
+            };
+
+            return View(viewModel);
         }
 
         // POST: Guarda los cambios del nombre
         [HttpPost]
-        public IActionResult Edit(int id, Presupuesto presupuesto)
+        public IActionResult Edit(int id, PresupuestoViewModel presupuestoVM)
         {
-            if (id != presupuesto.IdPresupuesto) return NotFound();
+            if (id != presupuestoVM.IdPresupuesto) return NotFound();
 
-            // Usamos el método nuevo que agregamos al repositorio
-            presupuestoRepository.ModificarPresupuesto(id, presupuesto.NombreDestinatario);
+            // 1. Validación
+            if (!ModelState.IsValid)
+            {
+                return View(presupuestoVM);
+            }
+
+            // 2. Guardar cambio de nombre (Solo actualizamos el nombre según el repositorio)
+            presupuestoRepository.ModificarPresupuesto(id, presupuestoVM.NombreDestinatario);
+            
             return RedirectToAction(nameof(Index));
         }
 

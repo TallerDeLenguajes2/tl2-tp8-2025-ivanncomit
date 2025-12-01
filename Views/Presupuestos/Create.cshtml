@@ -1,4 +1,5 @@
-@model TPTDL2.Models.Presupuesto
+@model TPTDL2.ViewModels.PresupuestoViewModel
+
 @{ ViewData["Title"] = "Crear Presupuesto"; }
 
 <h1>Nuevo Presupuesto</h1>
@@ -7,11 +8,23 @@
     <div class="col-md-4">
         <form asp-action="Create">
             <div class="form-group mb-3">
-                <label class="control-label">Destinatario (Cliente)</label>
+                <label asp-for="NombreDestinatario" class="control-label"></label>
                 <input asp-for="NombreDestinatario" class="form-control" />
+                <span asp-validation-for="NombreDestinatario" class="text-danger"></span>
             </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="FechaCreacion" class="control-label"></label>
+                <input asp-for="FechaCreacion" class="form-control" type="date" />
+                <span asp-validation-for="FechaCreacion" class="text-danger"></span>
+            </div>
+
             <button type="submit" class="btn btn-success">Crear Presupuesto</button>
             <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
