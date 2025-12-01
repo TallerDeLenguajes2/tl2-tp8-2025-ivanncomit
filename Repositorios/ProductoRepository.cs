@@ -1,9 +1,10 @@
 using TPTDL2.Models;
 using Microsoft.Data.Sqlite;
+using TPTDL2.Interfaces;
 
 namespace TPTDL2.Repositorys
 {
-    public class ProductoRepository
+    public class ProductoRepository : IProductoRepository
     {
         private string connectionString = "Data Source=tienda.db";
         public void Alta (Producto productoaCrear)

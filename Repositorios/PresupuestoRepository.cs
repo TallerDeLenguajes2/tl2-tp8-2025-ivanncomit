@@ -1,10 +1,11 @@
 using TPTDL2.Models;
 
 using Microsoft.Data.Sqlite;
+using TPTDL2.Interfaces;
 
 namespace TPTDL2.Repositorys
 {
-    public class PresupuestoRepository
+    public class PresupuestoRepository : IPresupuestoRepository
     {
         private string connectionString = "Data Source=tienda.db";
         //● Crear un nuevo Presupuesto. (recibe un objeto Presupuesto)
