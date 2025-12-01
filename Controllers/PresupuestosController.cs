@@ -2,16 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models;
 using TPTDL2.Repositorys;
 using TPTDL2.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering; // Necesario para SelectList
 
 namespace TPTDL2.Controllers
 {
     public class PresupuestosController : Controller
     {
         private PresupuestoRepository presupuestoRepository;
+        private ProductoRepository productoRepository;
 
         public PresupuestosController()
         {
             presupuestoRepository = new PresupuestoRepository();
+            productoRepository = new ProductoRepository();
         }
 
         public IActionResult Index()
@@ -131,6 +134,49 @@ namespace TPTDL2.Controllers
         {
             presupuestoRepository.EliminarPresupuestoPorID(id);
             return RedirectToAction(nameof(Index));
+        }
+        // ---------------------------------------------------------
+        // ETAPA 3: AGREGAR PRODUCTO (CON VALIDACIÓN)
+        // ---------------------------------------------------------
+
+        // GET: Muestra el formulario para agregar producto
+        [HttpGet]
+        public IActionResult AgregarProducto(int id)
+        {
+            // 1. Buscamos los productos para llenar el Dropdown
+            var productos = productoRepository.GetAllProductos();
+
+            // 2. Preparamos el ViewModel
+            var model = new AgregarProductoViewModel()
+            {
+                IdPresupuesto = id, // Pasamos el ID del presupuesto
+                // Llenamos la lista desplegable (Value = IdProducto, Text = Descripcion)
+                ListaProductos = new SelectList(productos, "IdProducto", "Descripcion")
+            };
+
+            return View(model);
+        }
+
+        // POST: Recibe los datos y valida
+        [HttpPost]
+        public IActionResult AgregarProducto(AgregarProductoViewModel model)
+        {
+            // 1. Validación de seguridad (Cantidad > 0, Producto seleccionado, etc.)
+            if (!ModelState.IsValid)
+            {
+                // ¡IMPORTANTE! Si falla, la lista de productos se borra.
+                // Hay que volver a cargarla antes de devolver la vista.
+                var productos = productoRepository.GetAllProductos();
+                model.ListaProductos = new SelectList(productos, "IdProducto", "Descripcion");
+                
+                return View(model); // Mostramos el error en pantalla
+            }
+
+            // 2. Si todo está bien, guardamos
+            presupuestoRepository.AgregarProdyCantidadID(model.IdPresupuesto, model.IdProducto, model.Cantidad);
+
+            // 3. Volvemos al detalle del presupuesto
+            return RedirectToAction("Details", new { id = model.IdPresupuesto });
         }
     }
 }
