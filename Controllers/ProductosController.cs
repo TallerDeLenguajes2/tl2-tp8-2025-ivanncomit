@@ -2,17 +2,18 @@ using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models; 
 using TPTDL2.Repositorys;
 using TPTDL2.ViewModels;
+using TPTDL2.Interfaces;
 
 // Agregamos un namespace para organizar mejor el código (opcional pero recomendado)
 namespace TPTDL2.Controllers 
 {
     public class ProductosController : Controller
     {
-        private ProductoRepository productoRepository;
+        private readonly IProductoRepository productoRepository;
 
-        public ProductosController()
+        public ProductosController(IProductoRepository repo)
         {
-            productoRepository = new ProductoRepository();
+            productoRepository = repo; // Ya no hacemos "new ...()"
         }
 
         public IActionResult Index()

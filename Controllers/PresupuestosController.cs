@@ -2,19 +2,20 @@ using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models;
 using TPTDL2.Repositorys;
 using TPTDL2.ViewModels;
+using TPTDL2.Interfaces;
 using Microsoft.AspNetCore.Mvc.Rendering; // Necesario para SelectList
 
 namespace TPTDL2.Controllers
 {
     public class PresupuestosController : Controller
     {
-        private PresupuestoRepository presupuestoRepository;
-        private ProductoRepository productoRepository;
+        private readonly IPresupuestoRepository presupuestoRepository;
+        private readonly IProductoRepository productoRepository;
 
-        public PresupuestosController()
+        public PresupuestosController(IPresupuestoRepository presRepo, IProductoRepository prodRepo)
         {
-            presupuestoRepository = new PresupuestoRepository();
-            productoRepository = new ProductoRepository();
+            presupuestoRepository = presRepo;
+            productoRepository = prodRepo;
         }
 
         public IActionResult Index()
