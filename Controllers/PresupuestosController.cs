@@ -11,27 +11,43 @@ namespace TPTDL2.Controllers
     {
         private readonly IPresupuestoRepository presupuestoRepository;
         private readonly IProductoRepository productoRepository;
+        private readonly IAuthenticationService _authService;
 
-        public PresupuestosController(IPresupuestoRepository presRepo, IProductoRepository prodRepo)
+        public PresupuestosController(IPresupuestoRepository presRepo, IProductoRepository prodRepo, IAuthenticationService authService)
         {
             presupuestoRepository = presRepo;
             productoRepository = prodRepo;
+            _authService = authService;
         }
 
         public IActionResult Index()
         {
+            // Seguridad: ¿Está logueado?
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            
+            // Seguridad: ¿Es Admin O Cliente? (Cualquiera de los dos pasa)
+            if (!_authService.HasAccessLevel("Administrador") && !_authService.HasAccessLevel("Cliente")) 
+            {
+                return RedirectToAction("AccesoDenegado", "Login");
+            }
+
             var lista = presupuestoRepository.ListarPresupuestos();
             return View(lista);
         }
 
         public IActionResult Details(int id)
         {
+            // Seguridad: Admin O Cliente
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador") && !_authService.HasAccessLevel("Cliente")) 
+            {
+                return RedirectToAction("AccesoDenegado", "Login");
+            }
+
             var presupuesto = presupuestoRepository.ObtenerPresupuestoID(id);
             
-            if (presupuesto == null)
-            {
-                return NotFound();
-            }
+            if (presupuesto == null) return NotFound();
+
             return View(presupuesto);
         }
 
@@ -42,6 +58,9 @@ namespace TPTDL2.Controllers
         // GET: Muestra el formulario para crear el presupuesto (Solo encabezado)
         public IActionResult Create()
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             return View();
         }
 
@@ -49,6 +68,9 @@ namespace TPTDL2.Controllers
         [HttpPost]
         public IActionResult Create(PresupuestoViewModel presupuestoVM)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             // 1. Validación de seguridad
             if (!ModelState.IsValid)
             {
@@ -74,6 +96,9 @@ namespace TPTDL2.Controllers
         // GET: Muestra el formulario para editar el nombre del cliente
         public IActionResult Edit(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             var presupuesto = presupuestoRepository.ObtenerPresupuestoID(id);
             if (presupuesto == null) return NotFound();
 
@@ -92,6 +117,9 @@ namespace TPTDL2.Controllers
         [HttpPost]
         public IActionResult Edit(int id, PresupuestoViewModel presupuestoVM)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             if (id != presupuestoVM.IdPresupuesto) return NotFound();
 
             // 1. Validación
@@ -124,6 +152,9 @@ namespace TPTDL2.Controllers
         // GET: Confirmar borrado
         public IActionResult Delete(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             var presupuesto = presupuestoRepository.ObtenerPresupuestoID(id);
             if (presupuesto == null) return NotFound();
             return View(presupuesto);
@@ -133,6 +164,9 @@ namespace TPTDL2.Controllers
         [HttpPost, ActionName("Delete")]
         public IActionResult DeleteConfirmed(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             presupuestoRepository.EliminarPresupuestoPorID(id);
             return RedirectToAction(nameof(Index));
         }
@@ -144,6 +178,9 @@ namespace TPTDL2.Controllers
         [HttpGet]
         public IActionResult AgregarProducto(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             // 1. Buscamos los productos para llenar el Dropdown
             var productos = productoRepository.GetAllProductos();
 
@@ -162,6 +199,9 @@ namespace TPTDL2.Controllers
         [HttpPost]
         public IActionResult AgregarProducto(AgregarProductoViewModel model)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+            
             // 1. Validación de seguridad (Cantidad > 0, Producto seleccionado, etc.)
             if (!ModelState.IsValid)
             {

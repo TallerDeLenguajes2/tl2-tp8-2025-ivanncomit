@@ -50,5 +50,10 @@ namespace TPTDL2.Controllers
             _authService.Logout();
             return RedirectToAction("Index");
         }
+        [HttpGet]
+        public IActionResult AccesoDenegado()
+        {
+            return View();
+        }
     }
 }

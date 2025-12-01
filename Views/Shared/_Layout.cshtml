@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using TPTDL2.Interfaces
+@inject IAuthenticationService AuthService
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -25,12 +27,30 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Productos" asp-action="Index">Productos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Presupuestos" asp-action="Index">Presupuestos</a>
-                        </li>
+
+                        @if (AuthService.IsAuthenticated())
+                        {
+                            @if (AuthService.HasAccessLevel("Administrador"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Productos" asp-action="Index">Productos</a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Presupuestos" asp-action="Index">Presupuestos</a>
+                            </li>
+                            
+                            <li class="nav-item ms-auto">
+                                <a class="nav-link text-danger fw-bold" asp-controller="Login" asp-action="Logout">Cerrar Sesión</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-auto">
+                                <a class="nav-link text-primary fw-bold" asp-controller="Login" asp-action="Index">Iniciar Sesión</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

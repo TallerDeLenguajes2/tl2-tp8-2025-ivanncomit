@@ -10,14 +10,21 @@ namespace TPTDL2.Controllers
     public class ProductosController : Controller
     {
         private readonly IProductoRepository productoRepository;
+        private readonly IAuthenticationService _authService;
 
-        public ProductosController(IProductoRepository repo)
+        public ProductosController(IProductoRepository repo, IAuthenticationService authService)
         {
             productoRepository = repo; // Ya no hacemos "new ...()"
+            _authService = authService;
         }
 
         public IActionResult Index()
         {
+            // 1. Si no está logueado -> Login
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
             // CORRECCIÓN: El método en tu repositorio se llama GetAllProductos
             var productos = productoRepository.GetAllProductos(); 
             
@@ -26,6 +33,10 @@ namespace TPTDL2.Controllers
         // GET: Muestra el formulario vacío
         public IActionResult Create()
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
             return View();
         }
 
@@ -33,6 +44,10 @@ namespace TPTDL2.Controllers
         [HttpPost]
         public IActionResult Create(ProductoViewModel productoVM) // Ahora recibimos el ViewModel
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
             // 1. PREGUNTAMOS: ¿Cumple las reglas? (Required, Range, etc.)
             if (!ModelState.IsValid)
             {
@@ -59,6 +74,11 @@ namespace TPTDL2.Controllers
         // GET: Busca el producto y lo convierte a ViewModel para mostrarlo
         public IActionResult Edit(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             var producto = productoRepository.DetallesProducto(id);
             if (producto == null)
             {
@@ -80,6 +100,11 @@ namespace TPTDL2.Controllers
         [HttpPost]
         public IActionResult Edit(int id, ProductoViewModel productoVM)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             if (id != productoVM.IdProducto) return NotFound();
 
             // 1. Validación de seguridad
@@ -108,6 +133,11 @@ namespace TPTDL2.Controllers
         // GET: Muestra la pantalla de confirmación "¿Seguro desea borrar?"
         public IActionResult Delete(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+
             var producto = productoRepository.DetallesProducto(id);
             if (producto == null)
             {
@@ -120,6 +150,11 @@ namespace TPTDL2.Controllers
         [HttpPost, ActionName("Delete")]
         public IActionResult DeleteConfirmed(int id)
         {
+            if (!_authService.IsAuthenticated()) return RedirectToAction("Index", "Login");
+
+            // 2. Si no es Admin -> Acceso Denegado
+            if (!_authService.HasAccessLevel("Administrador")) return RedirectToAction("AccesoDenegado", "Login");
+            
             productoRepository.EliminarProductoPorID(id);
             return RedirectToAction(nameof(Index));
         }
