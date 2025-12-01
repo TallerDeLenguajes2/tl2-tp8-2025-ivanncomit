@@ -9,6 +9,7 @@ namespace TPTDL2.ViewModels
 
         // Validación 1: Título bonito y longitud máxima
         [Display(Name = "Descripción del Producto")]
+        [Required(ErrorMessage = "La descripción es obligatoria.")]
         [StringLength(250, ErrorMessage = "La descripción no puede superar los 250 caracteres.")] 
         public string Descripcion { get; set; } // [cite: 71]
 
