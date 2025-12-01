@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TPTDL2.Models; 
 using TPTDL2.Repositorys;
+using TPTDL2.ViewModels;
 
 // Agregamos un namespace para organizar mejor el código (opcional pero recomendado)
 namespace TPTDL2.Controllers 
@@ -27,23 +28,34 @@ namespace TPTDL2.Controllers
             return View();
         }
 
-        // POST: Recibe los datos del formulario y guarda
+        // POST: Recibe los datos del formulario y valida
         [HttpPost]
-        public IActionResult Create(Producto producto)
+        public IActionResult Create(ProductoViewModel productoVM) // Ahora recibimos el ViewModel
         {
-            if (ModelState.IsValid)
+            // 1. PREGUNTAMOS: ¿Cumple las reglas? (Required, Range, etc.)
+            if (!ModelState.IsValid)
             {
-                productoRepository.Alta(producto);
-                return RedirectToAction(nameof(Index));
+                // Si falla, devolvemos el formulario con los errores para que el usuario corrija
+                return View(productoVM);
             }
-            return View(producto);
+
+            // 2. SI ES VÁLIDO: Pasamos los datos del ViewModel al Modelo real (Mapeo)
+            var nuevoProducto = new Producto()
+            {
+                Descripcion = productoVM.Descripcion,
+                Precio = productoVM.Precio
+            };
+
+            // 3. Guardamos en base de datos
+            productoRepository.Alta(nuevoProducto);
+            return RedirectToAction(nameof(Index));
         }
 
         // ---------------------------------------------------------
         // ACCIONES DE EDICIÓN (EDIT)
         // ---------------------------------------------------------
 
-        // GET: Busca el producto y lo muestra en el formulario para editar
+        // GET: Busca el producto y lo convierte a ViewModel para mostrarlo
         public IActionResult Edit(int id)
         {
             var producto = productoRepository.DetallesProducto(id);
@@ -51,24 +63,41 @@ namespace TPTDL2.Controllers
             {
                 return NotFound();
             }
-            return View(producto);
+
+            // Convertimos (Mapeamos) de Producto -> ProductoViewModel
+            var viewModel = new ProductoViewModel
+            {
+                IdProducto = producto.IdProducto,
+                Descripcion = producto.Descripcion,
+                Precio = producto.Precio
+            };
+
+            return View(viewModel);
         }
 
-        // POST: Recibe los datos modificados y actualiza
+        // POST: Recibe los datos modificados y valida
         [HttpPost]
-        public IActionResult Edit(int id, Producto producto)
+        public IActionResult Edit(int id, ProductoViewModel productoVM)
         {
-            if (id != producto.IdProducto)
+            if (id != productoVM.IdProducto) return NotFound();
+
+            // 1. Validación de seguridad
+            if (!ModelState.IsValid)
             {
-                return NotFound();
+                return View(productoVM);
             }
 
-            if (ModelState.IsValid)
+            // 2. Mapeo Manual (ViewModel -> Modelo)
+            var productoAEditar = new Producto()
             {
-                productoRepository.ModificarProd(id, producto);
-                return RedirectToAction(nameof(Index));
-            }
-            return View(producto);
+                IdProducto = productoVM.IdProducto,
+                Descripcion = productoVM.Descripcion,
+                Precio = productoVM.Precio
+            };
+
+            // 3. Guardamos cambios
+            productoRepository.ModificarProd(id, productoAEditar);
+            return RedirectToAction(nameof(Index));
         }
 
         // ---------------------------------------------------------
